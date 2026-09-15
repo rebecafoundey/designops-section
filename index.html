@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DesignOps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf9fc;
+    --surface:#ffffff;
+    --surface-alt:#f5f3fa;
+    --panel:#f6f4fb;
+    --border:#e9e5f3;
+    --border-soft:#f0edf7;
+    --ink:#211c33;
+    --ink-soft:#655f78;
+    --ink-faint:#a49dbb;
+    --purple:#6c4cf1;
+    --purple-dark:#5638d6;
+    --purple-soft:#efeafe;
+    --purple-softer:#f7f4ff;
+    --green:#2f9e6b;
+    --green-soft:#e6f6ee;
+    --amber:#c9862c;
+    --amber-soft:#fbf1de;
+    --red:#dd5b52;
+    --red-soft:#fbeae8;
+    --radius:20px;
+    --radius-sm:14px;
+    --radius-xs:9px;
+    --shadow:0 1px 2px rgba(33,28,51,.04), 0 10px 28px -14px rgba(33,28,51,.16);
+    --shadow-sm:0 1px 3px rgba(33,28,51,.08);
+    --shadow-lg:0 20px 60px -20px rgba(33,28,51,.35);
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-0.01em;
+  }
+  button{font-family:inherit;}
+  input,textarea,select{font-family:inherit; color:inherit;}
+  ::selection{background:var(--purple-soft);}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; transition-duration:.01ms !important;} }
+
+  #app{min-height:100vh; display:flex; flex-direction:column;}
+
+  /* ---------- Header ---------- */
+  .topbar{
+    display:flex; align-items:center; gap:16px;
+    padding:14px 26px; background:var(--surface);
+    border-bottom:1px solid var(--border-soft);
+    position:sticky; top:0; z-index:40;
+  }
+  .brand{display:flex; align-items:center; gap:9px; font-weight:800; font-size:16.5px; user-select:none;}
+  .brand-mark{
+    width:26px; height:26px; border-radius:8px;
+    background:linear-gradient(135deg,var(--purple),var(--purple-dark));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:13px; font-weight:800; flex-shrink:0;
+  }
+  .topbar-meta{display:flex; align-items:center; gap:7px; color:var(--ink-soft); font-size:13px; font-weight:500;}
+  .topbar-meta .dot{color:var(--ink-faint);}
+  .topbar-meta input[type="date"], .topbar-meta input.session-num{
+    border:1px solid transparent; background:transparent; border-radius:7px;
+    padding:3px 5px; font-size:13px; font-weight:600; color:var(--ink);
+    cursor:pointer; width:auto;
+  }
+  .topbar-meta input.session-num{width:24px; text-align:center; -moz-appearance:textfield;}
+  .topbar-meta input.session-num::-webkit-outer-spin-button,
+  .topbar-meta input.session-num::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+  .topbar-meta input[type="date"]:hover, .topbar-meta input.session-num:hover{border-color:var(--border); background:var(--surface-alt);}
+  .topbar-spacer{flex:1;}
+  .topbar-actions{display:flex; align-items:center; gap:12px;}
+
+  .seg-toggle{display:inline-flex; background:var(--surface-alt); border:1px solid var(--border); border-radius:999px; padding:3px; gap:2px;}
+  .seg-toggle button{
+    border:none; background:transparent; padding:7px 14px; border-radius:999px;
+    font-size:12.5px; font-weight:700; color:var(--ink-soft); cursor:pointer;
+    transition:background .15s ease, color .15s ease, box-shadow .15s ease; white-space:nowrap;
+  }
+  .seg-toggle button:hover{color:var(--ink);}
+  .seg-toggle button.active{background:var(--purple); color:#fff; box-shadow:var(--shadow-sm);}
+  .seg-toggle.sm button{padding:5px 10px; font-size:11.5px;}
+
+  .btn{
+    border:1px solid var(--border); background:var(--surface); color:var(--ink);
+    padding:8px 14px; border-radius:10px; font-size:13.5px; font-weight:600;
+    cursor:pointer; transition:transform .12s ease, background .15s ease, border-color .15s ease; white-space:nowrap;
+  }
+  .btn:hover{background:var(--surface-alt); border-color:var(--ink-faint);}
+  .btn:active{transform:scale(.96);}
+  .btn-ghost{background:transparent;}
+  .btn-primary{background:var(--purple); border-color:var(--purple); color:#fff;}
+  .btn-primary:hover{background:var(--purple-dark); border-color:var(--purple-dark);}
+  .btn-sm{padding:6px 11px; font-size:12.5px; border-radius:8px;}
+  .btn:disabled{opacity:.45; cursor:not-allowed; transform:none;}
+  .btn-icon-label{display:inline-flex; align-items:center; gap:6px;}
+
+  /* ---------- Workspace layout ---------- */
+  .workspace{
+    flex:1; width:100%; max-width:1360px; margin:0 auto;
+    display:grid; grid-template-columns:284px 1fr; gap:22px;
+    padding:22px 26px 110px;
+    align-items:start;
+  }
+  @media (max-width:980px){
+    .workspace{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    display:flex; flex-direction:column; gap:16px;
+    position:sticky; top:78px;
+  }
+  @media (max-width:980px){ .sidebar{position:static;} }
+
+  .panel{
+    background:var(--panel); border:1px solid var(--border-soft); border-radius:var(--radius-sm);
+    padding:14px;
+  }
+  .panel-title{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); padding:2px 4px 10px;}
+
+  .nav-pills{display:flex; flex-direction:column; gap:3px;}
+  .nav-pill{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:11px 12px; border-radius:11px; border:none; background:transparent; cursor:pointer;
+    text-align:left; transition:background .15s ease;
+  }
+  .nav-pill:hover{background:var(--surface);}
+  .nav-pill.active{background:var(--surface); box-shadow:var(--shadow-sm);}
+  .nav-pill-main{display:flex; flex-direction:column; gap:1px;}
+  .nav-pill-label{font-size:13.5px; font-weight:700; color:var(--ink-soft);}
+  .nav-pill.active .nav-pill-label{color:var(--purple-dark);}
+  .nav-pill-caption{font-size:11px; font-weight:600; color:var(--ink-faint);}
+  .nav-pill-bar{width:3px; height:18px; border-radius:3px; background:transparent; flex-shrink:0;}
+  .nav-pill.active .nav-pill-bar{background:var(--purple);}
+
+  .host-card{display:flex; align-items:center; gap:10px; padding:4px 4px 12px;}
+  .host-meta{display:flex; flex-direction:column; gap:0; min-width:0;}
+  .host-meta-label{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--purple-dark);}
+  .host-meta-name{font-size:14.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .host-advance{margin-left:auto; flex-shrink:0; width:28px; height:28px; border-radius:50%; padding:0; display:flex; align-items:center; justify-content:center; font-size:13px;}
+
+  .upcoming-mini{display:flex; flex-direction:column; gap:0;}
+  .upcoming-mini-row{display:flex; align-items:center; gap:8px; padding:6px 4px; font-size:12.5px;}
+  .upcoming-mini-row .um-name{font-weight:700; color:var(--ink); flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .upcoming-mini-row .um-date{color:var(--ink-faint); font-weight:600; font-size:11.5px;}
+
+  .roster-list{display:flex; flex-direction:column; gap:1px; max-height:340px; overflow-y:auto; margin:0 -4px;}
+  .roster-row{display:flex; align-items:center; gap:9px; padding:7px 4px; border-radius:9px; position:relative;}
+  .roster-row:hover{background:var(--surface);}
+  .roster-row.clickable{cursor:pointer;}
+  .roster-avatar-wrap{position:relative; flex-shrink:0;}
+  .roster-name{font-size:13px; font-weight:600; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .roster-done-badge{
+    position:absolute; right:-2px; bottom:-2px; width:14px; height:14px; border-radius:50%;
+    background:var(--green); color:#fff; font-size:9px; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--panel);
+  }
+  .roster-remove{border:none; background:none; color:var(--ink-faint); cursor:pointer; font-size:13px; padding:2px 4px; opacity:0; transition:opacity .15s;}
+  .roster-row:hover .roster-remove{opacity:1;}
+  .roster-remove:hover{color:var(--red);}
+  .roster-add{display:flex; gap:6px; margin-top:10px;}
+  .roster-add input{
+    flex:1; min-width:0; border:1px solid var(--border); border-radius:9px; padding:8px 10px; font-size:12.5px; background:var(--surface);
+  }
+  .roster-add input:focus{outline:none; border-color:var(--purple);}
+
+  .avatar-svg{border-radius:50%; display:block; flex-shrink:0; box-shadow:0 0 0 1px rgba(33,28,51,.05) inset;}
+
+  /* ---------- Stage ---------- */
+  .stage{min-width:0;}
+  #stageContent{transition:opacity .16s ease, transform .16s ease;}
+  #stageContent.fading{opacity:0; transform:translateY(5px);}
+
+  .card{
+    background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:24px 26px;
+  }
+  .eyebrow-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .eyebrow-badge{
+    font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
+    color:var(--purple-dark); background:var(--purple-soft); padding:4px 9px; border-radius:7px;
+  }
+  .eyebrow-time{font-size:12px; color:var(--ink-faint); font-weight:600;}
+  .stage-row{display:flex; flex-direction:column; gap:18px;}
+  .stage-col{width:100%;}
+
+  .field-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint); margin-bottom:6px; display:block;}
+  .editable{
+    border:1px solid var(--border); border-radius:9px; padding:8px 10px;
+    transition:border-color .15s ease, background .15s ease; width:100%; background:var(--surface);
+    font-size:13.5px; font-weight:500; color:inherit; resize:none; line-height:1.5;
+  }
+  .editable:focus{outline:none; border-color:var(--purple);}
+  textarea.editable{min-height:52px;}
+  hr.divider{border:none; border-top:1px solid var(--border-soft); margin:16px 0;}
+
+  .chip{
+    display:inline-flex; align-items:center; gap:6px; background:var(--surface-alt); border:1px solid var(--border-soft);
+    padding:5px 12px 5px 5px; border-radius:20px; font-size:13px; font-weight:600; color:var(--ink);
+  }
+  .chip.host{background:var(--purple-soft); border-color:var(--purple-soft); color:var(--purple-dark);}
+  .chip.selectable{cursor:pointer; transition:all .15s ease;}
+  .chip.selectable:hover{border-color:var(--purple);}
+  .chip.selected{background:var(--purple); border-color:var(--purple); color:#fff;}
+  .chip-remove{border:none; background:none; color:var(--ink-faint); cursor:pointer; font-size:13px; line-height:1; padding:0 2px; margin-left:2px;}
+  .chip-remove:hover{color:var(--red);}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px;}
+
+  .add-row{display:flex; gap:8px; margin-top:10px;}
+  .add-row input{flex:1; border:1px solid var(--border); border-radius:9px; padding:9px 12px; font-size:13.5px; background:var(--surface);}
+  .add-row input:focus{outline:none; border-color:var(--purple);}
+
+  /* ---------- Prompt cards (speaking cues, not form fields) ---------- */
+  .prompt-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;}
+  .prompt-card{
+    position:relative; border-radius:16px; padding:18px 18px 17px; overflow:hidden;
+    border:1px solid rgba(33,28,51,.05); display:flex; flex-direction:column; gap:7px;
+  }
+  .prompt-card-eyebrow{display:flex; align-items:center; gap:7px; font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--purple-dark); opacity:.8;}
+  .prompt-card-num{
+    display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%;
+    background:rgba(255,255,255,.65); font-size:10.5px; font-weight:800; color:var(--purple-dark); flex-shrink:0;
+  }
+  .prompt-card-icon{font-size:15px; line-height:1;}
+  .prompt-card-title{font-size:16.5px; font-weight:800; color:var(--ink); line-height:1.3;}
+  .prompt-card-sub{font-size:13px; font-weight:500; color:var(--ink-soft); line-height:1.5;}
+
+  .guide-head{display:flex; flex-direction:column; gap:8px; margin-bottom:18px;}
+  .guide-title{font-size:19px; font-weight:800; letter-spacing:-0.01em;}
+  .guide-meta-row{display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-top:2px;}
+  .guide-meta-item{display:flex; align-items:center; gap:8px;}
+  .guide-meta-label{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-faint);}
+  .guide-meta-value{font-size:13.5px; font-weight:700; color:var(--ink);}
+  .guide-pill{background:var(--surface-alt); border:1px solid var(--border-soft); border-radius:999px; padding:3px 11px; font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+
+  /* ---------- Team session ---------- */
+  .team-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:16px;}
+  .team-title{font-size:19px; font-weight:800;}
+
+  .wheel-block{display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; padding:36px 22px 32px;}
+  .wheel-stage{position:relative; width:380px; height:380px; max-width:100%;}
+  .wheel-pointer{
+    position:absolute; top:-7px; left:50%; transform:translateX(-50%); z-index:5;
+    width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent;
+    border-top:19px solid var(--purple-dark); filter:drop-shadow(0 2px 2px rgba(0,0,0,.18));
+    transition:transform .2s ease;
+  }
+  .wheel-pointer.bounce{animation:pointerBounce .5s ease;}
+  @keyframes pointerBounce{0%{transform:translateX(-50%) rotate(0);}30%{transform:translateX(-50%) rotate(-14deg);}60%{transform:translateX(-50%) rotate(8deg);}100%{transform:translateX(-50%) rotate(0);}}
+  .wheel-canvas-wrap{
+    width:100%; height:100%; border-radius:50%;
+    box-shadow:0 0 0 6px var(--surface), 0 0 0 8px var(--border-soft), var(--shadow);
+    transition:box-shadow .25s ease;
+  }
+  .wheel-stage.spinning .wheel-canvas-wrap{
+    box-shadow:0 0 0 6px var(--surface), 0 0 0 8px var(--purple-soft), 0 0 32px 4px rgba(108,76,241,.35);
+  }
+  .btn-spin{
+    font-size:15px; padding:12px 30px; border-radius:999px; font-weight:800; letter-spacing:.01em;
+    box-shadow:0 8px 20px -8px rgba(108,76,241,.55);
+  }
+  .wheel-result-zone{min-height:78px; display:flex; align-items:center; justify-content:center; width:100%;}
+  .wheel-idle-msg{font-size:13px; color:var(--ink-faint); font-weight:600; text-align:center;}
+  .wheel-winner{display:flex; align-items:center; gap:12px; animation:popIn .35s cubic-bezier(.2,.9,.3,1.3);}
+  @keyframes popIn{from{opacity:0; transform:scale(.8) translateY(6px);} to{opacity:1; transform:scale(1) translateY(0);}}
+  .wheel-winner-text{display:flex; flex-direction:column; gap:2px;}
+  .wheel-winner-name{font-size:18px; font-weight:800; color:var(--ink);}
+  .wheel-winner-sub{display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--green);}
+  .live-dot{width:7px; height:7px; border-radius:50%; background:var(--green); animation:pulseDot 1.4s ease-in-out infinite;}
+  @keyframes pulseDot{0%,100%{opacity:1; box-shadow:0 0 0 0 rgba(47,158,107,.4);}50%{opacity:.7; box-shadow:0 0 0 5px rgba(47,158,107,0);}}
+  .wheel-actions{display:flex; gap:6px; flex-wrap:wrap; justify-content:center;}
+  .wheel-empty{font-size:13px; color:var(--ink-soft); text-align:center; padding:10px 4px;}
+
+  /* ---------- Discussion (mode B) ---------- */
+  .discussion-question{
+    font-size:22px; font-weight:800; text-align:center; line-height:1.4; padding:10px 6px;
+    border-radius:12px; min-height:64px; display:flex; align-items:center; justify-content:center;
+    text-wrap:balance;
+  }
+  .preset-list{display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; justify-content:center;}
+  .preset-btn{
+    border:1px solid var(--border-soft); background:var(--surface-alt); border-radius:999px;
+    padding:8px 13px; font-size:12.5px; font-weight:600; color:var(--ink-soft); cursor:pointer; transition:all .15s ease;
+  }
+  .preset-btn:hover{border-color:var(--purple); color:var(--purple-dark); background:var(--purple-softer);}
+  .preset-btn.active{background:var(--purple); border-color:var(--purple); color:#fff;}
+
+  /* ---------- Retro (live) ---------- */
+  .retro-speaker{display:flex; flex-direction:column; align-items:center; gap:10px; padding:8px 0 22px;}
+  .retro-speaker-name{font-size:22px; font-weight:800;}
+  .retro-speaker-empty{font-size:13.5px; color:var(--ink-faint); font-weight:600; padding:20px 0;}
+
+  select.editable{appearance:none; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23a49dbb'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 8px center; padding-right:22px;}
+
+  .presenter-inline{display:flex; align-items:center; gap:8px;}
+
+  /* ---------- Timer widget ---------- */
+  .timer-widget{
+    position:fixed; right:24px; bottom:24px; z-index:60;
+    background:var(--surface); border:1px solid var(--border-soft); border-radius:18px; box-shadow:var(--shadow-lg);
+    display:flex; flex-direction:column; overflow:hidden; transition:width .18s ease;
+  }
+  .timer-collapsed{display:flex; align-items:center; gap:9px; padding:11px 16px; cursor:pointer; user-select:none;}
+  .timer-dot{width:8px; height:8px; border-radius:50%; background:var(--ink-faint);}
+  .timer-widget.running .timer-dot{background:var(--green); box-shadow:0 0 0 3px var(--green-soft);}
+  .timer-time{font-variant-numeric:tabular-nums; font-weight:800; font-size:15px; letter-spacing:.02em;}
+  .timer-widget.low .timer-time{color:var(--red);}
+  .timer-expand-icon{color:var(--ink-faint); font-size:11px;}
+  .timer-body{display:none; flex-direction:column; gap:12px; padding:0 18px 18px; width:250px;}
+  .timer-widget.expanded .timer-body{display:flex;}
+  .timer-widget.expanded{width:250px;}
+  .timer-big{font-size:38px; font-weight:800; text-align:center; font-variant-numeric:tabular-nums; letter-spacing:.02em;}
+  .timer-widget.low .timer-big{color:var(--red);}
+  .timer-presets{display:flex; gap:6px;}
+  .timer-presets button{flex:1;}
+  .timer-controls{display:flex; gap:6px;}
+  .timer-controls button{flex:1;}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%) translateY(-12px); z-index:200;
+    background:var(--ink); color:#fff; padding:10px 18px; border-radius:10px; font-size:13.5px; font-weight:600;
+    opacity:0; pointer-events:none; transition:all .25s ease; box-shadow:var(--shadow-lg);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  .empty-note{color:var(--ink-faint); font-size:13px; font-style:italic; padding:6px 2px;}
+
+  /* ---------- Setup drawer ---------- */
+  .drawer-overlay{
+    position:fixed; inset:0; background:rgba(33,28,51,.38); z-index:150;
+    opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  .drawer-overlay.open{opacity:1; pointer-events:auto;}
+  .drawer{
+    position:absolute; top:0; right:0; height:100%; width:min(440px, 92vw);
+    background:var(--surface); box-shadow:var(--shadow-lg);
+    display:flex; flex-direction:column;
+    transform:translateX(100%); transition:transform .25s cubic-bezier(.2,.8,.25,1);
+  }
+  .drawer-overlay.open .drawer{transform:translateX(0);}
+  .drawer-head{display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--border-soft); flex-shrink:0;}
+  .drawer-head h2{margin:0; font-size:16.5px; font-weight:800;}
+  .drawer-head p{margin:2px 0 0; font-size:12.5px; color:var(--ink-faint); font-weight:500;}
+  .modal-close{border:none; background:var(--surface-alt); width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:14px; color:var(--ink-soft); flex-shrink:0;}
+  .modal-close:hover{background:var(--border);}
+  .drawer-body{flex:1; overflow-y:auto; padding:20px 22px 32px; display:flex; flex-direction:column; gap:26px;}
+  .drawer-section-title{font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--purple-dark); margin-bottom:12px;}
+  .drawer-field + .drawer-field{margin-top:12px;}
+  .drawer-two-col{display:grid; grid-template-columns:2fr 1fr; gap:12px;}
+  .drawer-leadership-row{display:flex; gap:8px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border-soft);}
+  .drawer-leadership-row:last-of-type{border-bottom:none;}
+  .drawer-leadership-inputs{flex:1; display:flex; flex-direction:column; gap:6px;}
+  .setup-fab{
+    display:inline-flex; align-items:center; gap:7px;
+  }
+
+  @media (max-width:640px){
+    .topbar{flex-wrap:wrap; padding:12px 16px;}
+    .workspace{padding:18px 16px 130px;}
+    .card{padding:19px 18px;}
+    .wheel-block{flex:1 1 100%;}
+    .drawer-two-col{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">D</span> DesignOps</div>
+    <div class="topbar-meta">
+      <input type="date" id="sessionDateInput">
+      <span class="dot">&middot;</span>
+      <span>Session</span>
+      <input type="number" class="session-num" id="sessionNumInput" min="1">
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-actions">
+      <div class="seg-toggle" id="modeToggle">
+        <button data-mode="weekly">Weekly Session</button>
+        <button data-mode="retro">Monthly Retro</button>
+      </div>
+      <button class="btn btn-ghost setup-fab" id="setupBtn">&#9881;&#65039; Session setup</button>
+      <button class="btn btn-ghost" id="resetBtn">Reset session</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="panel-title">Agenda</div>
+        <div class="nav-pills" id="navPills"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Rotation</div>
+        <div class="host-card">
+          <div id="hostAvatarWrap"></div>
+          <div class="host-meta">
+            <span class="host-meta-label">Today's host</span>
+            <span class="host-meta-name" id="hostName">&mdash;</span>
+          </div>
+          <button class="btn host-advance" id="advanceHostBtn" title="Advance to next host">&rarr;</button>
+        </div>
+        <div class="upcoming-mini" id="upcomingMini"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Participants</div>
+        <div class="roster-list" id="rosterList"></div>
+      </div>
+    </aside>
+
+    <!-- STAGE -->
+    <main class="stage">
+      <div id="stageContent"></div>
+    </main>
+
+  </div>
+
+  <!-- TIMER -->
+  <div class="timer-widget" id="timerWidget">
+    <div class="timer-collapsed" id="timerCollapsed">
+      <span class="timer-dot"></span>
+      <span class="timer-time" id="timerTimeSmall">5:00</span>
+      <span class="timer-expand-icon">&#9662;</span>
+    </div>
+    <div class="timer-body">
+      <div class="timer-big" id="timerBig">5:00</div>
+      <div class="timer-presets">
+        <button class="btn btn-sm" data-preset="180">3 min</button>
+        <button class="btn btn-sm" data-preset="300">5 min</button>
+        <button class="btn btn-sm" data-preset="600">10 min</button>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-sm btn-primary" id="timerStartBtn">Start</button>
+        <button class="btn btn-sm" id="timerPauseBtn">Pause</button>
+        <button class="btn btn-sm" id="timerResetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETUP DRAWER -->
+  <div class="drawer-overlay" id="setupOverlay">
+    <div class="drawer">
+      <div class="drawer-head">
+        <div>
+          <h2>Session setup</h2>
+          <p>Configure before the meeting. Live mode stays clean.</p>
+        </div>
+        <button class="modal-close" id="setupCloseBtn">&#10005;</button>
+      </div>
+      <div class="drawer-body" id="setupBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "designops_state_v4";
+
+  /* ================= date helpers ================= */
+  function nextTuesday(d){
+    var date = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var day = date.getDay();
+    var diff = (2 - day + 7) % 7;
+    date.setDate(date.getDate() + diff);
+    return date;
+  }
+  function isLastWeekOfMonth(date){
+    var n = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    n.setDate(n.getDate() + 7);
+    return n.getMonth() !== date.getMonth();
+  }
+  function parseISO(s){
+    var p = s.split("-");
+    return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+  }
+  function toISO(d){
+    var m = (d.getMonth()+1); var day = d.getDate();
+    return d.getFullYear() + "-" + (m<10?"0":"")+m + "-" + (day<10?"0":"")+day;
+  }
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function formatShort(d){ return MONTHS[d.getMonth()] + " " + d.getDate(); }
+
+  function escapeHtml(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ================= doodle avatars ================= */
+  var AVATAR_BG = ["#EFEAFE","#FDEFEA","#EAF6EF","#FDF3E0","#EAF1FD","#FBEAF3"];
+  var INK = "#3a2f66";
+  function hashStr(s){
+    var h = 0;
+    s = String(s||"?");
+    for(var i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) | 0; }
+    return Math.abs(h);
+  }
+  function avatarBg(name){ return AVATAR_BG[hashStr(name) % AVATAR_BG.length]; }
+  var SHORT_NAME_OVERRIDES = { "Rebeca Souza":"Rebeca S", "Rebeca Barbosa":"Rebeca B" };
+  function shortName(name){
+    if(SHORT_NAME_OVERRIDES[name]) return SHORT_NAME_OVERRIDES[name];
+    var parts = String(name||"").trim().split(/\s+/);
+    return parts[0] || name;
+  }
+  function avatarSVG(name, size){
+    size = size || 32;
+    var h = hashStr(name);
+    var bg = AVATAR_BG[h % AVATAR_BG.length];
+    var eyeV = Math.floor(h/6) % 3;
+    var mouthV = Math.floor(h/18) % 3;
+    var hairV = Math.floor(h/54) % 3;
+    var blush = (Math.floor(h/162) % 2) === 0;
+
+    var eyes;
+    if(eyeV===0){ eyes = '<circle cx="14" cy="18" r="1.7" fill="'+INK+'"/><circle cx="26" cy="18" r="1.7" fill="'+INK+'"/>'; }
+    else if(eyeV===1){ eyes = '<path d="M11 18.5 Q14 15 17 18.5" stroke="'+INK+'" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M23 18.5 Q26 15 29 18.5" stroke="'+INK+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>'; }
+    else { eyes = '<circle cx="14" cy="18" r="2.2" fill="none" stroke="'+INK+'" stroke-width="1.3"/><circle cx="14.6" cy="17.6" r="0.8" fill="'+INK+'"/><circle cx="26" cy="18" r="2.2" fill="none" stroke="'+INK+'" stroke-width="1.3"/><circle cx="26.6" cy="17.6" r="0.8" fill="'+INK+'"/>'; }
+
+    var mouth;
+    if(mouthV===0){ mouth = '<path d="M14 24.5 Q20 29.5 26 24.5" stroke="'+INK+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>'; }
+    else if(mouthV===1){ mouth = '<circle cx="20" cy="25.5" r="2" fill="none" stroke="'+INK+'" stroke-width="1.4"/>'; }
+    else { mouth = '<line x1="16" y1="25.5" x2="24" y2="25.5" stroke="'+INK+'" stroke-width="1.7" stroke-linecap="round"/>'; }
+
+    var hair = "";
+    if(hairV===1){ hair = '<path d="M9 12 Q20 2.5 31 12" stroke="'+INK+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>'; }
+    else if(hairV===2){ hair = '<path d="M10 10 L13 5.5 M16.5 8 L18.5 3.5 M21.5 3.5 L23.5 8 M27 5.5 L30 10" stroke="'+INK+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>'; }
+
+    var blushMark = blush ? '<circle cx="10" cy="22.5" r="1.7" fill="#e08a92" opacity="0.4"/><circle cx="30" cy="22.5" r="1.7" fill="#e08a92" opacity="0.4"/>' : "";
+
+    return '<svg class="avatar-svg" width="'+size+'" height="'+size+'" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+      + '<circle cx="20" cy="20" r="19.5" fill="'+bg+'"/>'
+      + hair + eyes + blushMark + mouth
+      + '<circle cx="20" cy="20" r="19.3" fill="none" stroke="rgba(58,47,102,0.13)" stroke-width="1"/>'
+      + '</svg>';
+  }
+
+  /* ================= fixed conversation prompts (not editable in live mode) ================= */
+  var TOPIC_PROMPTS = [
+    { num:"01", label:"Discover", title:"What did you discover?", sub:"Share the thing, insight, tool or idea you came across." },
+    { num:"02", label:"Why it matters", title:"Why was it useful?", sub:"What problem did it help solve, or why did it catch your attention?" },
+    { num:"03", label:"Share", title:"What can the team take from it?", sub:"One thing others could reuse, try, or remember." }
+  ];
+  var RETRO_QUADS = [
+    { icon:"&#9728;&#65039;", label:"Went well", sub:"What worked particularly well this month?", bg:"#EAF6EF" },
+    { icon:"&#9928;&#65039;", label:"Didn't go well", sub:"What caused friction or didn't work as expected?", bg:"#FDEFEA" },
+    { icon:"&#128161;", label:"Learned", sub:"What did you learn that could help someone else?", bg:"#EAF1FD" },
+    { icon:"&#8594;", label:"Try next", sub:"What would you change or experiment with next time?", bg:"#FDF3E0" }
+  ];
+  var CLOSING_PROMPTS = [
+    { icon:"&#128161;", title:"One useful thing", sub:"What are you taking away from today?", bg:"#EAF1FD" },
+    { icon:"&#8599;&#65039;", title:"One thing worth sharing", sub:"Did anything deserve to be shared with the wider team?", bg:"#FDEFEA" },
+    { icon:"&#10022;", title:"Next DesignOps", sub:"Is there something we should discuss next time?", bg:"#EAF6EF" }
+  ];
+  var PRESET_QUESTIONS = [
+    "What did you learn this week?",
+    "What solved a problem for you recently?",
+    "What is something the team should know?",
+    "What are you currently struggling with?",
+    "What would you do differently next time?",
+    "What tool or resource helped you recently?"
+  ];
+
+  function promptCardHTML(opts){
+    var bg = opts.bg || AVATAR_BG[0];
+    var badge = opts.num ? '<span class="prompt-card-num">'+opts.num+'</span>' : (opts.icon ? '<span class="prompt-card-icon">'+opts.icon+'</span>' : '');
+    return '<div class="prompt-card" style="background:'+bg+'">'
+      + '<div class="prompt-card-eyebrow">'+badge+(opts.label?'<span>'+escapeHtml(opts.label)+'</span>':'')+'</div>'
+      + '<div class="prompt-card-title">'+escapeHtml(opts.title)+'</div>'
+      + (opts.sub ? '<div class="prompt-card-sub">'+escapeHtml(opts.sub)+'</div>' : '')
+      + '</div>';
+  }
+
+  /* ================= default state ================= */
+  function makeDefaults(){
+    var today = new Date();
+    var sessionDate = nextTuesday(today);
+    var people = ["Alana Patricia","Alexander Arcari","Carlos Soares","Clara Castanha","João Picolo","Luis Felipe Sobrinho","Mariana Carvalho","Narine Mirzayan","Pedro Oliveira","Rafael Pezzi","Rebeca Barbosa","Rebeca Souza","Renan Oliveira","Shuwen Zhu","Wagner Vasconcelos"];
+    return {
+      sessionNumber: 1,
+      sessionDate: toISO(sessionDate),
+      isMonthlyRetro: isLastWeekOfMonth(sessionDate),
+      activeSection: "leadership",
+      teamMode: "share",
+      participants: people.slice(),
+      rotationOrder: people.slice(),
+      hostIndex: 0,
+      leadershipTopics: [
+        { title:"Current priorities", subtitle:"What matters most right now?" },
+        { title:"Signals from clients", subtitle:"Anything the team should be aware of?" },
+        { title:"Keep an eye on", subtitle:"Changes, risks, opportunities or trends." }
+      ],
+      topic: { title:"Something I learned recently", category:"General", presenter: people[0] },
+      discussionQuestion: "What did you learn this week?",
+      wheel: { pool: null, done: [] },
+      retroWheel: { pool: null, done: [] }
+    };
+  }
+
+  /* ================= state load/save ================= */
+  var state;
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        var d = makeDefaults();
+        for(var k in d){ if(!(k in parsed)) parsed[k] = d[k]; }
+        if(!parsed.topic) parsed.topic = d.topic;
+        if(!parsed.wheel) parsed.wheel = { pool:null, done:[] };
+        if(!parsed.retroWheel) parsed.retroWheel = { pool:null, done:[] };
+        if(!parsed.leadershipTopics || !parsed.leadershipTopics.length) parsed.leadershipTopics = d.leadershipTopics;
+        return parsed;
+      }
+    }catch(e){}
+    return makeDefaults();
+  }
+  var saveTimer = null;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+    }, 150);
+  }
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+  }
+
+  /* ================= wheel pool helpers ================= */
+  /* Weekly Team Session and Monthly Retro each keep their own wheel round
+     (separate pool/done lists) so picking someone in one context never
+     removes them from the other. */
+  function activeWheelState(){
+    return state.isMonthlyRetro ? state.retroWheel : state.wheel;
+  }
+  function getPool(){
+    var w = activeWheelState();
+    if(w.pool === null){ w.pool = state.participants.slice(); }
+    else{ w.pool = w.pool.filter(function(n){ return state.participants.indexOf(n)!==-1; }); }
+    return w.pool;
+  }
+
+  /* ================= rotation ================= */
+  function currentHost(){
+    var order = state.rotationOrder.filter(function(n){ return state.participants.indexOf(n)!==-1; });
+    if(order.length===0) return "—";
+    var name = state.rotationOrder[state.hostIndex % state.rotationOrder.length];
+    if(state.participants.indexOf(name)===-1) return order[0];
+    return name;
+  }
+  function getUpcoming(count){
+    var order = state.rotationOrder.filter(function(n){ return state.participants.indexOf(n)!==-1; });
+    if(order.length===0) return [];
+    var n = order.length;
+    var idx = order.indexOf(state.rotationOrder[state.hostIndex % state.rotationOrder.length]);
+    if(idx===-1) idx = 0;
+    var cursor = parseISO(state.sessionDate);
+    var result = [];
+    var guard = 0;
+    while(result.length < count && guard < 60){
+      guard++;
+      cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()+7);
+      if(isLastWeekOfMonth(cursor)) continue;
+      idx = (idx+1) % n;
+      result.push({ name: order[idx], date: formatShort(cursor) });
+    }
+    return result;
+  }
+
+  /* ================= header ================= */
+  function renderHeader(){
+    document.getElementById("sessionDateInput").value = state.sessionDate;
+    document.getElementById("sessionNumInput").value = state.sessionNumber;
+    var buttons = document.querySelectorAll("#modeToggle button");
+    buttons.forEach(function(b){
+      b.classList.toggle("active", (b.getAttribute("data-mode")==="retro") === !!state.isMonthlyRetro);
+    });
+  }
+  document.querySelectorAll("#modeToggle button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.isMonthlyRetro = btn.getAttribute("data-mode") === "retro";
+      save();
+      renderHeader();
+      renderNavPills();
+      if(state.activeSection === "team") showSection("team", true);
+    });
+  });
+  document.getElementById("sessionDateInput").addEventListener("change", function(e){
+    if(!e.target.value) return;
+    state.sessionDate = e.target.value;
+    var d = parseISO(state.sessionDate);
+    state.isMonthlyRetro = isLastWeekOfMonth(d);
+    save();
+    renderHeader();
+    renderNavPills();
+    renderSidebarRotation();
+    if(state.activeSection === "team") showSection("team", true);
+  });
+  document.getElementById("sessionNumInput").addEventListener("input", function(e){
+    var v = parseInt(e.target.value,10);
+    state.sessionNumber = isNaN(v) ? 1 : v;
+    save();
+  });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if(confirm("Reset this DesignOps session? All edits will be cleared and replaced with fresh sample data.")){
+      state = makeDefaults();
+      retroSelected = null;
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+      save();
+      renderAll();
+      toast("Session reset");
+    }
+  });
+
+  /* ================= nav pills ================= */
+  var SECTION_DEFS = [
+    { key:"leadership", label:"Leadership Pulse", caption:"5 min" },
+    { key:"team", label:null, caption:null },
+    { key:"closing", label:"Closing", caption:"wrap-up" }
+  ];
+  function sectionMeta(key){
+    if(key==="team"){
+      if(state.isMonthlyRetro) return { label:"Monthly Retro", caption:"live" };
+      return { label:"Team Session", caption: state.teamMode==="share" ? "spin & share" : "spin & discuss" };
+    }
+    var d = SECTION_DEFS.filter(function(s){return s.key===key;})[0];
+    return { label:d.label, caption:d.caption };
+  }
+  function renderNavPills(){
+    var wrap = document.getElementById("navPills");
+    wrap.innerHTML = "";
+    SECTION_DEFS.forEach(function(s){
+      var meta = sectionMeta(s.key);
+      var btn = document.createElement("button");
+      btn.className = "nav-pill" + (state.activeSection===s.key ? " active" : "");
+      btn.innerHTML = '<span class="nav-pill-bar"></span><span class="nav-pill-main"><span class="nav-pill-label">'+escapeHtml(meta.label)+'</span><span class="nav-pill-caption">'+escapeHtml(meta.caption)+'</span></span>';
+      btn.addEventListener("click", function(){ showSection(s.key, true); });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function showSection(key, animate){
+    state.activeSection = key;
+    save();
+    renderNavPills();
+    var content = document.getElementById("stageContent");
+    if(animate){
+      content.classList.add("fading");
+      setTimeout(function(){
+        renderStageInner();
+        content.classList.remove("fading");
+      }, 140);
+    } else {
+      renderStageInner();
+    }
+  }
+
+  function renderStageInner(){
+    var content = document.getElementById("stageContent");
+    if(state.activeSection === "leadership") content.innerHTML = leadershipHTML();
+    else if(state.activeSection === "closing") content.innerHTML = closingHTML();
+    else content.innerHTML = state.isMonthlyRetro ? retroHTML() : teamHTML();
+    bindStageEvents();
+  }
+
+  /* ================= sidebar: rotation + roster (read-only in live mode) ================= */
+  function renderSidebarRotation(){
+    var host = currentHost();
+    document.getElementById("hostAvatarWrap").innerHTML = avatarSVG(host, 40);
+    document.getElementById("hostName").textContent = host;
+
+    var upcoming = getUpcoming(3);
+    var wrap = document.getElementById("upcomingMini");
+    wrap.innerHTML = "";
+    if(upcoming.length===0){
+      wrap.innerHTML = '<div class="empty-note">Add designers in Session setup.</div>';
+      return;
+    }
+    upcoming.forEach(function(u){
+      var row = document.createElement("div");
+      row.className = "upcoming-mini-row";
+      row.innerHTML = '<span class="um-name">'+escapeHtml(u.name)+'</span><span class="um-date">'+escapeHtml(u.date)+'</span>';
+      wrap.appendChild(row);
+    });
+  }
+  document.getElementById("advanceHostBtn").addEventListener("click", function(){
+    var order = state.rotationOrder.filter(function(n){ return state.participants.indexOf(n)!==-1; });
+    if(order.length<2){ toast("Add more designers in Session setup."); return; }
+    var curName = state.rotationOrder[state.hostIndex % state.rotationOrder.length];
+    var idx = state.rotationOrder.indexOf(curName);
+    var n = state.rotationOrder.length;
+    var next = (idx+1)%n;
+    var tries = 0;
+    while(state.participants.indexOf(state.rotationOrder[next])===-1 && tries<n){ next=(next+1)%n; tries++; }
+    state.hostIndex = next;
+    save();
+    renderSidebarRotation();
+    if(state.activeSection==="team" && !state.isMonthlyRetro) showSection("team", false);
+    toast(state.rotationOrder[next] + " is now hosting");
+  });
+
+  function renderRoster(){
+    var wrap = document.getElementById("rosterList");
+    wrap.innerHTML = "";
+    var host = currentHost();
+    var doneList = activeWheelState().done;
+    state.participants.forEach(function(name){
+      var row = document.createElement("div");
+      row.className = "roster-row";
+      var isDone = doneList.indexOf(name)!==-1;
+      row.innerHTML =
+        '<span class="roster-avatar-wrap">'+avatarSVG(name,28)+(isDone?'<span class="roster-done-badge">&#10003;</span>':'')+'</span>'+
+        '<span class="roster-name" style="'+(name===host?"color:var(--purple-dark);":"")+'">'+escapeHtml(name)+(name===host?' &middot; host':'')+'</span>';
+      wrap.appendChild(row);
+    });
+  }
+  function addParticipant(name){
+    if(!name) return false;
+    if(state.participants.indexOf(name)!==-1){ toast(name + " is already here"); return false; }
+    state.participants.push(name);
+    state.rotationOrder.push(name);
+    if(state.wheel.pool) state.wheel.pool.push(name);
+    if(state.retroWheel.pool) state.retroWheel.pool.push(name);
+    save();
+    renderRoster();
+    renderSidebarRotation();
+    if(state.activeSection==="team") showSection("team", false);
+    return true;
+  }
+  function removeParticipant(name){
+    state.participants = state.participants.filter(function(n){ return n!==name; });
+    if(state.wheel.pool) state.wheel.pool = state.wheel.pool.filter(function(n){ return n!==name; });
+    state.wheel.done = state.wheel.done.filter(function(n){ return n!==name; });
+    if(state.retroWheel.pool) state.retroWheel.pool = state.retroWheel.pool.filter(function(n){ return n!==name; });
+    state.retroWheel.done = state.retroWheel.done.filter(function(n){ return n!==name; });
+    save();
+    renderRoster();
+    renderSidebarRotation();
+    if(state.activeSection==="team") showSection("team", false);
+  }
+
+  /* ================= LEADERSHIP (speaking prompt cards) ================= */
+  function leadershipHTML(){
+    var cards = state.leadershipTopics.map(function(t, i){
+      return promptCardHTML({ num: "0"+(i+1), title: t.title, sub: t.subtitle, bg: AVATAR_BG[i % AVATAR_BG.length] });
+    }).join("");
+    return '<div class="card">'
+      + '<div class="eyebrow-row"><span class="eyebrow-badge">Leadership Pulse</span><span class="eyebrow-time">5 min &middot; quick signals before the team takes over</span></div>'
+      + '<div class="prompt-grid">'+cards+'</div>'
+      + '</div>';
+  }
+
+  /* ================= CLOSING (speaking prompt cards) ================= */
+  function closingHTML(){
+    var cards = CLOSING_PROMPTS.map(function(p){ return promptCardHTML(p); }).join("");
+    return '<div class="card">'
+      + '<div class="eyebrow-row"><span class="eyebrow-badge">Before we go&hellip;</span><span class="eyebrow-time">ask the room, out loud</span></div>'
+      + '<div class="prompt-grid">'+cards+'</div>'
+      + '</div>';
+  }
+
+  /* ================= TEAM SESSION (centerpiece) ================= */
+  function teamHTML(){
+    var contextCard = state.teamMode === "share" ? teamShareCardHTML() : teamDiscussCardHTML();
+    return ''
+      + '<div class="team-head">'
+      +   '<div class="team-title">Team Session</div>'
+      +   '<div class="seg-toggle sm" id="teamModeToggle">'
+      +     '<button data-team-mode="share">Spin &amp; Share</button>'
+      +     '<button data-team-mode="discuss">Spin &amp; Discuss</button>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="stage-row">'
+      +   '<div class="card wheel-block">'
+      +     '<div class="wheel-stage" id="wheelStage">'
+      +       '<div class="wheel-pointer" id="wheelPointer"></div>'
+      +       '<div class="wheel-canvas-wrap" id="wheelCanvasWrap"><canvas id="wheelCanvas" width="380" height="380"></canvas></div>'
+      +     '</div>'
+      +     '<button class="btn btn-primary btn-spin" id="spinBtn">Spin</button>'
+      +     '<div class="wheel-result-zone" id="wheelResultZone"></div>'
+      +     '<div class="wheel-actions" id="wheelActions"></div>'
+      +   '</div>'
+      +   '<div class="stage-col">'+contextCard+'</div>'
+      + '</div>';
+  }
+
+  function teamShareCardHTML(){
+    var cards = TOPIC_PROMPTS.map(function(p){ return promptCardHTML(p); }).join("");
+    return '<div class="card">'
+      + '<div class="guide-head">'
+      +   '<div class="eyebrow-row" style="margin-bottom:2px;"><span class="eyebrow-badge">Topic of the week</span></div>'
+      +   '<div class="guide-title">'+escapeHtml(state.topic.title)+'</div>'
+      +   '<div class="guide-meta-row">'
+      +     '<div class="guide-meta-item"><span class="guide-meta-label">Presented by</span></div>'
+      +     '<div class="presenter-inline">'+avatarSVG(state.topic.presenter, 26)+'<span class="guide-meta-value">'+escapeHtml(state.topic.presenter)+'</span></div>'
+      +     '<span class="guide-pill">'+escapeHtml(state.topic.category)+'</span>'
+      +   '</div>'
+      + '</div>'
+      + '<div class="prompt-grid">'+cards+'</div>'
+      + '</div>';
+  }
+
+  function teamDiscussCardHTML(){
+    var chips = PRESET_QUESTIONS.map(function(p){
+      return '<button class="preset-btn'+(p===state.discussionQuestion?' active':'')+'" data-q="'+escapeHtml(p)+'">'+escapeHtml(p)+'</button>';
+    }).join("");
+    return '<div class="card">'
+      + '<div class="eyebrow-row"><span class="eyebrow-badge">Let\'s discuss</span></div>'
+      + '<div class="discussion-question" id="discussionQuestion">'+escapeHtml(state.discussionQuestion)+'</div>'
+      + '<div class="preset-list" id="presetQuestionList">'+chips+'</div>'
+      + '</div>';
+  }
+
+  function bindTeamSection(){
+    var toggle = document.getElementById("teamModeToggle");
+    if(toggle){
+      toggle.querySelectorAll("button").forEach(function(b){
+        b.classList.toggle("active", b.getAttribute("data-team-mode")===state.teamMode);
+        b.addEventListener("click", function(){
+          state.teamMode = b.getAttribute("data-team-mode");
+          save();
+          renderNavPills();
+          showSection("team", false);
+        });
+      });
+    }
+
+    if(state.teamMode!=="share"){
+      var list = document.getElementById("presetQuestionList");
+      list.querySelectorAll(".preset-btn").forEach(function(b){
+        b.addEventListener("click", function(){
+          state.discussionQuestion = b.getAttribute("data-q");
+          save();
+          document.getElementById("discussionQuestion").textContent = state.discussionQuestion;
+          list.querySelectorAll(".preset-btn").forEach(function(x){ x.classList.remove("active"); });
+          b.classList.add("active");
+        });
+      });
+    }
+  }
+
+  /* ---- wheel drawing + spin ---- */
+  var wheelSpinning = false;
+  var lastWinner = null;
+
+  function drawWheel(){
+    var pool = getPool();
+    var canvas = document.getElementById("wheelCanvas");
+    if(!canvas) return;
+    var ctx = canvas.getContext("2d");
+    var size = canvas.width;
+    var r = size/2;
+    ctx.clearRect(0,0,size,size);
+    var n = pool.length;
+    var spinBtn = document.getElementById("spinBtn");
+    if(spinBtn) spinBtn.disabled = n===0;
+    if(n===0){
+      var rz = document.getElementById("wheelResultZone");
+      if(rz) rz.innerHTML = '<div class="wheel-idle-msg">Everyone has had a turn.<br>Reset the round to spin again.</div>';
+      return;
+    }
+    var seg = (2*Math.PI)/n;
+    for(var i=0;i<n;i++){
+      var start = -Math.PI/2 + i*seg;
+      var end = start+seg;
+      ctx.beginPath();
+      ctx.moveTo(r,r);
+      ctx.arc(r,r,r-3,start,end);
+      ctx.closePath();
+      ctx.fillStyle = avatarBg(pool[i]);
+      ctx.fill();
+      ctx.save();
+      ctx.translate(r,r);
+      ctx.rotate(start+seg/2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = INK;
+      ctx.font = "700 15px 'Plus Jakarta Sans', sans-serif";
+      var label = shortName(pool[i]);
+      if(label.length>16) label = label.slice(0,15)+"…";
+      ctx.fillText(label, r-22, 1);
+      ctx.restore();
+    }
+    ctx.beginPath();
+    ctx.arc(r,r,32,0,2*Math.PI);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#e9e5f3";
+    ctx.stroke();
+  }
+
+  function renderWheel(){
+    drawWheel();
+    renderWheelResultZone();
+  }
+
+  function renderWheelResultZone(){
+    var rz = document.getElementById("wheelResultZone");
+    var actions = document.getElementById("wheelActions");
+    if(!rz) return;
+    var pool = getPool();
+    if(pool.length===0 && !lastWinner){
+      rz.innerHTML = '<div class="wheel-idle-msg">Everyone has had a turn.<br>Reset the round to spin again.</div>';
+      actions.innerHTML = '<button class="btn btn-sm" id="resetRoundBtn">Reset round</button>';
+      bindWheelActionButtons();
+      return;
+    }
+    if(!lastWinner){
+      rz.innerHTML = '<div class="wheel-idle-msg">Spin to pick someone</div>';
+      actions.innerHTML = activeWheelState().done.length>0 ? '<button class="btn btn-sm" id="resetRoundBtn">Reset round</button>' : "";
+      bindWheelActionButtons();
+      return;
+    }
+    rz.innerHTML = '<div class="wheel-winner">'
+      + avatarSVG(lastWinner, 52)
+      + '<div class="wheel-winner-text"><span class="wheel-winner-name">'+escapeHtml(shortName(lastWinner))+', you\'re up!</span>'
+      + '<span class="wheel-winner-sub"><span class="live-dot"></span>now up</span></div>'
+      + '</div>';
+    actions.innerHTML = ''
+      + '<button class="btn btn-sm" id="removeRoundBtn">Remove from this round</button>'
+      + '<button class="btn btn-sm" id="doneRoundBtn">Mark as done</button>'
+      + '<button class="btn btn-sm btn-ghost" id="resetRoundBtn">Reset round</button>';
+    bindWheelActionButtons();
+  }
+
+  function bindWheelActionButtons(){
+    var rm = document.getElementById("removeRoundBtn");
+    var done = document.getElementById("doneRoundBtn");
+    var reset = document.getElementById("resetRoundBtn");
+    if(rm) rm.addEventListener("click", function(){
+      var w = activeWheelState();
+      w.pool = getPool().filter(function(n){ return n!==lastWinner; });
+      toast(lastWinner + " removed from this round");
+      lastWinner = null;
+      save(); renderWheel(); renderRoster();
+    });
+    if(done) done.addEventListener("click", function(){
+      var w = activeWheelState();
+      w.pool = getPool().filter(function(n){ return n!==lastWinner; });
+      if(w.done.indexOf(lastWinner)===-1) w.done.push(lastWinner);
+      toast(lastWinner + " marked as done");
+      lastWinner = null;
+      save(); renderWheel(); renderRoster();
+    });
+    if(reset) reset.addEventListener("click", function(){
+      var w = activeWheelState();
+      w.pool = state.participants.slice();
+      w.done = [];
+      lastWinner = null;
+      if(state.isMonthlyRetro){ retroSelected = null; renderRetroSpeaker(); }
+      save(); renderWheel(); renderRoster();
+    });
+  }
+
+  function bindSpinButton(){
+    var btn = document.getElementById("spinBtn");
+    if(!btn) return;
+    btn.addEventListener("click", function(){
+      if(wheelSpinning) return;
+      var pool = getPool();
+      if(pool.length===0) return;
+      wheelSpinning = true;
+      btn.disabled = true;
+      btn.textContent = "Spinning…";
+      document.getElementById("wheelStage").classList.add("spinning");
+      document.getElementById("wheelResultZone").innerHTML = '<div class="wheel-idle-msg">Spinning&hellip;</div>';
+      document.getElementById("wheelActions").innerHTML = "";
+
+      var n = pool.length;
+      var segDeg = 360/n;
+      var winnerIdx = Math.floor(Math.random()*n);
+      var targetOffset = winnerIdx*segDeg + segDeg/2;
+
+      var wrapEl = document.getElementById("wheelCanvasWrap");
+      wrapEl.style.transition = "none";
+      wrapEl.style.transform = "rotate(0deg)";
+      void wrapEl.offsetWidth;
+
+      var spins = (4 + Math.floor(Math.random()*2)) * 360;
+      var target = spins - targetOffset;
+
+      requestAnimationFrame(function(){
+        wrapEl.style.transition = "transform 4s cubic-bezier(.13,.7,.16,1)";
+        wrapEl.style.transform = "rotate(" + target + "deg)";
+      });
+
+      setTimeout(function(){
+        lastWinner = pool[winnerIdx];
+        wheelSpinning = false;
+        btn.disabled = false;
+        btn.textContent = "Spin again";
+        document.getElementById("wheelStage").classList.remove("spinning");
+        var pointer = document.getElementById("wheelPointer");
+        pointer.classList.remove("bounce"); void pointer.offsetWidth; pointer.classList.add("bounce");
+        renderWheelResultZone();
+        playChime();
+        if(state.isMonthlyRetro){
+          retroSelected = lastWinner;
+          renderRetroSpeaker();
+          renderRetroParticipants();
+        }
+      }, 4150);
+    });
+  }
+
+  function playChime(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return;
+      var ctx = new Ctx();
+      [660, 880].forEach(function(freq, i){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = freq; gain.gain.value = 0.06;
+        osc.connect(gain); gain.connect(ctx.destination);
+        var t = ctx.currentTime + i*0.13;
+        osc.start(t);
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t+0.22);
+        osc.stop(t+0.24);
+      });
+    }catch(e){}
+  }
+
+  /* ================= MONTHLY RETRO (talking prompts, no note-taking) ================= */
+  var retroSelected = null;
+  function retroSpeakerBlockHTML(){
+    return retroSelected
+      ? '<div class="retro-speaker">'+avatarSVG(retroSelected, 64)+'<span class="retro-speaker-name">'+escapeHtml(retroSelected)+'</span>'
+        + '<button class="btn btn-sm" id="retroTimerBtn">&#9201; Start 3 min</button></div>'
+      : '<div class="retro-speaker"><div class="retro-speaker-empty">Spin the wheel to bring someone into the spotlight</div></div>';
+  }
+  function renderRetroSpeaker(){
+    var zone = document.getElementById("retroSpeakerZone");
+    if(!zone) return;
+    zone.innerHTML = retroSpeakerBlockHTML();
+    bindRetroTimerBtn();
+  }
+  function bindRetroTimerBtn(){
+    var btn = document.getElementById("retroTimerBtn");
+    if(btn) btn.addEventListener("click", function(){
+      setTimerSeconds(180);
+      startTimer();
+      expandTimer(true);
+      toast("3 min timer started for " + retroSelected);
+    });
+  }
+  function retroHTML(){
+    var quads = RETRO_QUADS.map(function(q){ return promptCardHTML({ icon:q.icon, title:q.label, sub:q.sub, bg:q.bg }); }).join("");
+    return ''
+      + '<div class="team-head">'
+      +   '<div class="team-title">Monthly Retro</div>'
+      + '</div>'
+      + '<div class="stage-row">'
+      +   '<div class="card wheel-block">'
+      +     '<div class="wheel-stage" id="wheelStage">'
+      +       '<div class="wheel-pointer" id="wheelPointer"></div>'
+      +       '<div class="wheel-canvas-wrap" id="wheelCanvasWrap"><canvas id="wheelCanvas" width="380" height="380"></canvas></div>'
+      +     '</div>'
+      +     '<button class="btn btn-primary btn-spin" id="spinBtn">Spin</button>'
+      +     '<div class="wheel-result-zone" id="wheelResultZone"></div>'
+      +     '<div class="wheel-actions" id="wheelActions"></div>'
+      +   '</div>'
+      +   '<div class="stage-col"><div class="card">'
+      +     '<div class="eyebrow-row"><span class="eyebrow-badge">Monthly Retro</span><span class="eyebrow-time">learnings that can help other designers &mdash; not a status update</span></div>'
+      +     '<div id="retroSpeakerZone">'+retroSpeakerBlockHTML()+'</div>'
+      +     '<div class="prompt-grid">'+quads+'</div>'
+      +     '<hr class="divider">'
+      +     '<span class="field-label">Or pick manually</span>'
+      +     '<div class="chip-row" id="retroParticipants" style="margin-top:8px;"></div>'
+      +   '</div></div>'
+      + '</div>';
+  }
+  function renderRetroParticipants(){
+    var wrap = document.getElementById("retroParticipants");
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    state.participants.forEach(function(name){
+      var chip = document.createElement("span");
+      chip.className = "chip selectable" + (name===retroSelected ? " selected" : "");
+      chip.innerHTML = avatarSVG(name, 20) + '<span style="margin-left:2px;">'+escapeHtml(name)+'</span>';
+      chip.addEventListener("click", function(){
+        retroSelected = (retroSelected===name) ? null : name;
+        renderRetroSpeaker();
+        renderRetroParticipants();
+      });
+      wrap.appendChild(chip);
+    });
+  }
+  function bindRetroSection(){
+    renderRetroParticipants();
+    bindRetroTimerBtn();
+  }
+
+  /* ================= stage event binding dispatcher ================= */
+  function bindStageEvents(){
+    if(state.activeSection==="leadership"){
+      /* static prompt cards — nothing to bind */
+    } else if(state.activeSection==="closing"){
+      /* static prompt cards — nothing to bind */
+    } else {
+      if(state.isMonthlyRetro) bindRetroSection();
+      else bindTeamSection();
+      bindSpinButton();
+      renderWheel();
+    }
+  }
+
+  /* ================= TIMER ================= */
+  var timerRemaining = 300, timerDuration = 300, timerRunning = false, timerInterval = null;
+  function fmtTime(sec){ sec = Math.max(0,sec); var m=Math.floor(sec/60), s=sec%60; return m+":"+(s<10?"0":"")+s; }
+  function renderTimer(){
+    document.getElementById("timerTimeSmall").textContent = fmtTime(timerRemaining);
+    document.getElementById("timerBig").textContent = fmtTime(timerRemaining);
+    var widget = document.getElementById("timerWidget");
+    widget.classList.toggle("running", timerRunning);
+    widget.classList.toggle("low", timerRemaining<=30 && timerRemaining>0);
+  }
+  function setTimerSeconds(sec){ timerDuration=sec; timerRemaining=sec; pauseTimer(); renderTimer(); }
+  function startTimer(){
+    if(timerRunning) return;
+    timerRunning = true; renderTimer();
+    timerInterval = setInterval(function(){
+      timerRemaining--;
+      if(timerRemaining<=0){ timerRemaining=0; pauseTimer(); playChime(); }
+      renderTimer();
+    }, 1000);
+  }
+  function pauseTimer(){ timerRunning=false; clearInterval(timerInterval); renderTimer(); }
+  function resetTimer(){ timerRemaining=timerDuration; pauseTimer(); }
+  function expandTimer(open){ document.getElementById("timerWidget").classList.toggle("expanded", open); }
+  document.getElementById("timerCollapsed").addEventListener("click", function(){
+    var w = document.getElementById("timerWidget");
+    expandTimer(!w.classList.contains("expanded"));
+  });
+  document.querySelectorAll(".timer-presets button").forEach(function(btn){
+    btn.addEventListener("click", function(){ setTimerSeconds(parseInt(btn.getAttribute("data-preset"),10)); });
+  });
+  document.getElementById("timerStartBtn").addEventListener("click", startTimer);
+  document.getElementById("timerPauseBtn").addEventListener("click", pauseTimer);
+  document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
+
+  /* ================= SETUP DRAWER (all free-text editing lives here) ================= */
+  function openSetup(){
+    renderSetup();
+    document.getElementById("setupOverlay").classList.add("open");
+  }
+  function closeSetup(){
+    document.getElementById("setupOverlay").classList.remove("open");
+    renderHeader();
+    renderNavPills();
+    renderSidebarRotation();
+    renderRoster();
+    renderStageInner();
+  }
+  document.getElementById("setupBtn").addEventListener("click", openSetup);
+  document.getElementById("setupCloseBtn").addEventListener("click", closeSetup);
+  document.getElementById("setupOverlay").addEventListener("click", function(e){
+    if(e.target.id === "setupOverlay") closeSetup();
+  });
+
+  function renderSetup(){
+    var body = document.getElementById("setupBody");
+    body.innerHTML = ''
+      + '<section>'
+      +   '<div class="drawer-section-title">Topic of the week</div>'
+      +   '<div class="drawer-field"><span class="field-label">Topic</span><input type="text" class="editable" id="setupTopicTitle" maxlength="120"></div>'
+      +   '<div class="drawer-field drawer-two-col">'
+      +     '<div><span class="field-label">Category</span><input type="text" class="editable" id="setupTopicCategory" maxlength="40"></div>'
+      +     '<div><span class="field-label">Presented by</span><select class="editable" id="setupTopicPresenter"></select></div>'
+      +   '</div>'
+      + '</section>'
+      + '<section>'
+      +   '<div class="drawer-section-title">Spin &amp; Discuss question</div>'
+      +   '<div class="drawer-field"><textarea class="editable" id="setupDiscussionQuestion" rows="2" maxlength="200"></textarea></div>'
+      +   '<div class="empty-note" style="padding-left:0;">Preset questions are also pickable live, from the discussion card.</div>'
+      + '</section>'
+      + '<section>'
+      +   '<div class="drawer-section-title">Leadership Pulse prompts</div>'
+      +   '<div id="setupLeadershipList"></div>'
+      + '</section>'
+      + '<section>'
+      +   '<div class="drawer-section-title">Participants &amp; host</div>'
+      +   '<div class="empty-note" style="padding-left:0; margin-bottom:6px;">Click a name to make them today\'s host.</div>'
+      +   '<div id="setupRosterList" class="roster-list" style="max-height:260px;"></div>'
+      +   '<div class="roster-add"><input type="text" id="setupNewParticipantInput" placeholder="Add a designer&hellip;" maxlength="40"><button class="btn btn-sm" id="setupAddParticipantBtn">Add</button></div>'
+      + '</section>';
+
+    document.getElementById("setupTopicTitle").value = state.topic.title;
+    document.getElementById("setupTopicCategory").value = state.topic.category;
+    document.getElementById("setupTopicTitle").addEventListener("input", function(e){ state.topic.title = e.target.value; save(); });
+    document.getElementById("setupTopicCategory").addEventListener("input", function(e){ state.topic.category = e.target.value; save(); });
+
+    var presenterSel = document.getElementById("setupTopicPresenter");
+    state.participants.forEach(function(name){
+      var opt = document.createElement("option");
+      opt.value = name; opt.textContent = name;
+      if(name===state.topic.presenter) opt.selected = true;
+      presenterSel.appendChild(opt);
+    });
+    presenterSel.addEventListener("change", function(e){ state.topic.presenter = e.target.value; save(); });
+
+    var q = document.getElementById("setupDiscussionQuestion");
+    q.value = state.discussionQuestion;
+    q.addEventListener("input", function(e){ state.discussionQuestion = e.target.value; save(); });
+
+    renderSetupLeadershipList();
+    renderSetupRoster();
+
+    document.getElementById("setupAddParticipantBtn").addEventListener("click", function(){
+      var inp = document.getElementById("setupNewParticipantInput");
+      if(addParticipant(inp.value.trim())){ inp.value = ""; renderSetupRoster(); }
+    });
+    document.getElementById("setupNewParticipantInput").addEventListener("keydown", function(e){
+      if(e.key==="Enter"){
+        if(addParticipant(e.target.value.trim())){ e.target.value = ""; renderSetupRoster(); }
+      }
+    });
+  }
+
+  function renderSetupLeadershipList(){
+    var wrap = document.getElementById("setupLeadershipList");
+    wrap.innerHTML = "";
+    state.leadershipTopics.forEach(function(t, i){
+      var row = document.createElement("div");
+      row.className = "drawer-leadership-row";
+      row.innerHTML = '<div class="drawer-leadership-inputs">'
+        + '<input type="text" class="editable" placeholder="Title&hellip;" maxlength="60">'
+        + '<input type="text" class="editable" placeholder="Cue / question&hellip;" maxlength="120">'
+        + '</div><button class="chip-remove" title="Remove">&#10005;</button>';
+      var inputs = row.querySelectorAll("input");
+      inputs[0].value = t.title;
+      inputs[1].value = t.subtitle;
+      inputs[0].addEventListener("input", function(e){ t.title = e.target.value; save(); });
+      inputs[1].addEventListener("input", function(e){ t.subtitle = e.target.value; save(); });
+      row.querySelector(".chip-remove").addEventListener("click", function(){
+        state.leadershipTopics.splice(i,1); save(); renderSetupLeadershipList();
+      });
+      wrap.appendChild(row);
+    });
+    if(state.leadershipTopics.length < 3){
+      var addBtn = document.createElement("button");
+      addBtn.className = "btn btn-sm";
+      addBtn.style.marginTop = "10px";
+      addBtn.textContent = "Add prompt";
+      addBtn.addEventListener("click", function(){
+        state.leadershipTopics.push({ title:"New topic", subtitle:"What should we talk about?" });
+        save();
+        renderSetupLeadershipList();
+      });
+      wrap.appendChild(addBtn);
+    }
+  }
+
+  function renderSetupRoster(){
+    var wrap = document.getElementById("setupRosterList");
+    wrap.innerHTML = "";
+    var host = currentHost();
+    state.participants.forEach(function(name){
+      var row = document.createElement("div");
+      row.className = "roster-row clickable";
+      row.title = "Click to make " + name + " today's host";
+      row.innerHTML =
+        '<span class="roster-avatar-wrap">'+avatarSVG(name,28)+'</span>'+
+        '<span class="roster-name" style="'+(name===host?"color:var(--purple-dark);":"")+'">'+escapeHtml(name)+(name===host?' &middot; host':'')+'</span>'+
+        '<button class="roster-remove" title="Remove">&#10005;</button>';
+      row.addEventListener("click", function(e){
+        if(e.target.closest(".roster-remove")) return;
+        var idx = state.rotationOrder.indexOf(name);
+        if(idx!==-1){ state.hostIndex = idx; save(); renderSetupRoster(); toast(name + " set as today's host"); }
+      });
+      row.querySelector(".roster-remove").addEventListener("click", function(e){
+        e.stopPropagation();
+        removeParticipant(name);
+        renderSetupRoster();
+        presenterOptionsRefresh();
+      });
+      wrap.appendChild(row);
+    });
+  }
+  function presenterOptionsRefresh(){
+    var presenterSel = document.getElementById("setupTopicPresenter");
+    if(!presenterSel) return;
+    presenterSel.innerHTML = "";
+    state.participants.forEach(function(name){
+      var opt = document.createElement("option");
+      opt.value = name; opt.textContent = name;
+      if(name===state.topic.presenter) opt.selected = true;
+      presenterSel.appendChild(opt);
+    });
+  }
+
+  /* ================= init ================= */
+  function renderAll(){
+    renderHeader();
+    renderNavPills();
+    renderSidebarRotation();
+    renderRoster();
+    renderStageInner();
+  }
+
+  state = loadState();
+  renderAll();
+  renderTimer();
+
+})();
+</script>
+</body>
+</html>
