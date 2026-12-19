@@ -1,19 +1,19 @@
 # Design Learning Recap
 
-Skill para Claude que, ao final de uma atividade de design, escreve um recap de estudo profundo e crítico em português (PT-BR): contexto, racional de design, conceitos aplicados, impacto, análise crítica, defesa das decisões, referências, active recall e key takeaways. Também exporta o recap em PDF.
+A Claude skill that, once a design activity is finished, writes a deep, critical study recap of the work: context, design rationale, concepts applied, user and business impact, critical analysis, how to defend the decisions, references, active recall questions and key takeaways. It also exports the recap as a PDF.
 
-**Como acionar:** depois de terminar uma atividade, escreva "Design Learning Recap", "Learning Recap" ou "Recap de aprendizado".
+**How to trigger it:** after you finish an activity, type "Design Learning Recap" or "Learning Recap".
 
-> A skill foi escrita para a Rebeca e cita o nome dela. Para usar com outra pessoa, troque "Rebeca" pelo seu nome em `skills/design-learning-recap/SKILL.md`.
+Recaps are written in English by default; ask for another language if you prefer.
 
-## Como instalar
+## How to install
 
-### Claude.ai (web, desktop ou app)
-1. Baixe a pasta `skills/design-learning-recap` (com o `SKILL.md` dentro) e compacte em um `.zip`.
-2. Em Claude.ai, vá em **Settings → Capabilities → Skills** e faça upload do `.zip`.
+### Claude.ai (web, desktop or mobile app)
+1. Download the `skills/design-learning-recap` folder (with `SKILL.md` inside) and zip it.
+2. In Claude.ai, go to **Settings → Capabilities → Skills** and upload the `.zip`.
 
 ### Claude Code
-Copie a pasta da skill para a sua pasta de skills:
+Copy the skill folder into your skills folder:
 
 ```bash
 git clone https://github.com/rebecafoundey/designops-section
@@ -23,6 +23,6 @@ git clone https://github.com/rebecafoundey/designops-section
 mkdir -p ~/.claude/skills && cp -r designops-section/design-learning-recap/skills/design-learning-recap ~/.claude/skills/
 ```
 
-## Arquivos
-- `skills/design-learning-recap/SKILL.md`: as instruções da skill.
-- `.claude-plugin/plugin.json`: manifesto, para usar a pasta como plugin do Claude.
+## Files
+- `skills/design-learning-recap/SKILL.md`: the skill's instructions.
+- `.claude-plugin/plugin.json`: manifest, so the folder can be used as a Claude plugin.
